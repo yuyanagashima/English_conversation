@@ -1,0 +1,2346 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>英会話</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f5f7;--surface:#fff;--ink:#242428;--muted:#66666e;--border:#dedee3;--soft:#f0f0f3;--accent:#326aa0;--accent-bg:#eaf2fa}
+@media(prefers-color-scheme:dark){:root{--bg:#17171a;--surface:#222226;--ink:#f1f1f3;--muted:#a4a4ae;--border:#3d3d43;--soft:#303036;--accent:#9cc9fa;--accent-bg:#273b51}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans",sans-serif;line-height:1.5}main{max-width:650px;margin:0 auto;padding:16px 14px 24px}h1,h2,p{margin:0}h1{font-size:24px;line-height:1.3}h2{font-size:19px}button,select{font:inherit;color:inherit;touch-action:manipulation}button{cursor:pointer}button:disabled{opacity:.48;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;display:grid;gap:13px}.center{text-align:center}.muted,small,label{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile,.chapter{border:1px solid var(--border);background:var(--surface);border-radius:13px;padding:15px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:118px;text-align:center}.tile strong{font-size:17px}.tile span{font-size:13px;color:var(--muted)}.chapter{text-align:left;align-items:stretch;padding:15px;min-height:105px}.chapter strong{font-size:20px}.row{display:flex;align-items:center;justify-content:space-between;gap:9px}.arrow{font-size:24px;color:var(--muted);text-align:center}.soft{background:var(--soft);border-radius:12px;padding:12px;display:grid;gap:5px}.panel{border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:7px}.large{font-size:21px;font-weight:700;line-height:1.45}.english{font-size:20px;font-weight:650;color:var(--accent);overflow-wrap:anywhere}.line{border:0;border-top:1px solid var(--border);margin:3px 0}select{width:100%;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:10px;min-height:43px;font-size:15px}.btn{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:9px 12px;min-height:42px;font-size:14px}.back{border:0;background:transparent;color:var(--accent);padding:4px 0;font-size:14px;min-height:30px}.nav .btn{flex:1}.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;gap:3px}.seg button{flex:1;border:1px solid transparent;background:transparent;border-radius:8px;padding:7px;font-weight:600;min-height:38px}.seg button[aria-pressed="true"]{background:var(--surface);border-color:var(--border);color:var(--accent)}.hide{background:transparent;border:0;color:var(--muted);font-size:13px;padding:5px}.description{font-size:14px}.question-label{font-size:13px;color:var(--muted)}@media(max-width:380px){main{padding:9px}.card{padding:12px;gap:10px}.tile strong{font-size:15px}.large{font-size:19px}.english{font-size:18px}}
+
+.seg button{min-width:0; padding:7px 3px}
+.select-label{font-weight:500;color:var(--ink)}
+.answer{background:var(--accent-bg);border-radius:12px;padding:12px;display:grid;gap:6px}
+.answer-toggle{width:100%}
+.prompt{min-height:84px;align-content:center}
+@media(max-width:380px){.seg{gap:2px}.seg button{padding:6px 2px}}
+.grid .tile:last-child:nth-child(odd){grid-column:1 / -1}
+.catchphrase{font-size:clamp(14px,4.2vw,18px);font-weight:700;line-height:1.5;color:var(--accent)}
+
+.speech-controls{display:flex;gap:8px}
+.speech-controls .btn{flex:1;min-width:0;min-height:44px;background:var(--surface)}
+.speech-status{font-size:12px;color:var(--muted)}
+.speech-status:empty{display:none}
+</style>
+</head>
+<body><main id="app"></main>
+<script>
+"use strict";
+const data=[
+  {
+    "title": "質問する",
+    "items": [
+      {
+        "q": "トイレの場所を知りたい",
+        "a": [
+          [
+            "場所",
+            "トイレはどこ？",
+            "Where's the restroom?"
+          ],
+          [
+            "存在",
+            "近くにトイレはある？",
+            "Is there a restroom nearby?"
+          ],
+          [
+            "方向",
+            "トイレはどっち？",
+            "Which way is the restroom?"
+          ],
+          [
+            "知識",
+            "トイレの場所を知ってる？",
+            "Do you know where the restroom is?"
+          ],
+          [
+            "依頼",
+            "トイレの場所を教えてくれる？",
+            "Could you tell me where the restroom is?"
+          ]
+        ]
+      },
+      {
+        "q": "相手が欲しい商品を知りたい",
+        "a": [
+          [
+            "選択",
+            "どっち？",
+            "Which one?"
+          ],
+          [
+            "希望",
+            "どっちが欲しい？",
+            "Which one do you want?"
+          ],
+          [
+            "好み",
+            "どっちが好き？",
+            "Which one do you prefer?"
+          ],
+          [
+            "選択肢の提示",
+            "これ？それともあれ？",
+            "This one or that one?"
+          ]
+        ]
+      },
+      {
+        "q": "チケットを購入したい",
+        "a": [
+          [
+            "希望",
+            "チケットを買いたいです。",
+            "I'd like to buy a ticket."
+          ],
+          [
+            "依頼",
+            "チケットを1枚ください。",
+            "One ticket, please."
+          ],
+          [
+            "可能",
+            "チケットを買えますか？",
+            "Can I buy a ticket?"
+          ],
+          [
+            "販売場所",
+            "どこでチケットを買えますか？",
+            "Where can I buy a ticket?"
+          ],
+          [
+            "販売の確認",
+            "ここでチケットを売っていますか？",
+            "Do you sell tickets here?"
+          ]
+        ]
+      },
+      {
+        "q": "あの観光スポットを見てみないか提案する",
+        "a": [
+          [
+            "希望",
+            "あの観光スポットを見てみる？",
+            "Do you want to check out that tourist spot?"
+          ],
+          [
+            "提案",
+            "あそこに行ってみようか？",
+            "Shall we go there?"
+          ],
+          [
+            "提案",
+            "あそこに行ってみない？",
+            "Why don't we go there?"
+          ],
+          [
+            "提案",
+            "あの場所を訪れてみるのはどう？",
+            "How about visiting that place?"
+          ],
+          [
+            "立ち寄り",
+            "あそこに寄ってみる？",
+            "Should we stop by there?"
+          ]
+        ]
+      },
+      {
+        "q": "物を探していることを伝えたい",
+        "a": [
+          [
+            "探索",
+            "帽子を探しています。",
+            "I'm looking for a hat."
+          ],
+          [
+            "希望",
+            "帽子を買いたいです。",
+            "I'd like to buy a hat."
+          ],
+          [
+            "場所",
+            "帽子はどこにありますか？",
+            "Where can I find hats?"
+          ],
+          [
+            "在庫",
+            "帽子はありますか？",
+            "Do you have any hats?"
+          ],
+          [
+            "販売の確認",
+            "帽子を売っていますか？",
+            "Do you sell hats?"
+          ],
+          [
+            "依頼",
+            "帽子を探すのを手伝ってもらえますか？",
+            "Could you help me find a hat?"
+          ]
+        ]
+      },
+      {
+        "q": "相手の予定を聞きたい",
+        "a": [
+          [
+            "予定",
+            "明日は何するの？",
+            "What are you doing tomorrow?"
+          ],
+          [
+            "予定",
+            "明日は何をする予定？",
+            "What are you going to do tomorrow?"
+          ],
+          [
+            "計画",
+            "明日はどんな予定を立てているの？",
+            "What are you planning to do tomorrow?"
+          ],
+          [
+            "予定の有無",
+            "明日は何か予定ある？",
+            "Do you have any plans for tomorrow?"
+          ],
+          [
+            "予定の内容",
+            "明日の予定は？",
+            "What are your plans for tomorrow?"
+          ],
+          [
+            "都合",
+            "明日は空いてる？",
+            "Are you free tomorrow?"
+          ]
+        ]
+      },
+      {
+        "q": "相手の希望を聞きたい",
+        "a": [
+          [
+            "希望",
+            "何したい？",
+            "What do you want to do?"
+          ],
+          [
+            "丁寧な希望",
+            "何をしたいですか？",
+            "What would you like to do?"
+          ],
+          [
+            "選択",
+            "どっちがいい？",
+            "Which would you prefer?"
+          ],
+          [
+            "希望の有無",
+            "何かしたいことある？",
+            "Is there anything you want to do?"
+          ],
+          [
+            "気分",
+            "何をする気分？",
+            "What do you feel like doing?"
+          ],
+          [
+            "興味",
+            "何か興味のあることはある？",
+            "Is there anything you're interested in doing?"
+          ]
+        ]
+      },
+      {
+        "q": "相手の調子を聞きたい",
+        "a": [
+          [
+            "挨拶",
+            "元気？",
+            "How are you?"
+          ],
+          [
+            "日常的な調子",
+            "調子どう？",
+            "How's it going?"
+          ],
+          [
+            "体調・気分",
+            "気分はどう？",
+            "How are you feeling?"
+          ],
+          [
+            "心配",
+            "大丈夫？",
+            "Are you okay?"
+          ],
+          [
+            "近況",
+            "最近どうしてる？",
+            "How have you been?"
+          ],
+          [
+            "問題の有無",
+            "何かあった？",
+            "Is something wrong?"
+          ],
+          [
+            "回復の確認",
+            "少し良くなった？",
+            "Are you feeling better?"
+          ]
+        ]
+      },
+      {
+        "q": "病み上がりの相手の調子を聞きたい",
+        "a": [
+          [
+            "体調",
+            "今日は体調どう？",
+            "How are you feeling today?"
+          ],
+          [
+            "回復の確認",
+            "少し良くなった？",
+            "Are you feeling better?"
+          ],
+          [
+            "回復の程度",
+            "だいぶ良くなった？",
+            "Are you feeling much better?"
+          ],
+          [
+            "完全な回復",
+            "もうすっかり良くなった？",
+            "Have you fully recovered?"
+          ],
+          [
+            "症状の確認",
+            "まだ具合が悪い？",
+            "Are you still feeling unwell?"
+          ],
+          [
+            "心配",
+            "もう大丈夫なの？",
+            "Are you okay now?"
+          ],
+          [
+            "最近の体調",
+            "あれから体調はどう？",
+            "How have you been feeling since then?"
+          ]
+        ]
+      },
+      {
+        "q": "相手がご飯を食べたか聞きたい",
+        "a": [
+          [
+            "過去の行動",
+            "ご飯食べた？",
+            "Did you eat?"
+          ],
+          [
+            "完了の確認",
+            "もうご飯食べた？",
+            "Have you eaten yet?"
+          ],
+          [
+            "具体的な食事",
+            "お昼ご飯食べた？",
+            "Did you have lunch?"
+          ],
+          [
+            "略した聞き方",
+            "もう食べた？",
+            "Eaten yet?"
+          ],
+          [
+            "食事の有無",
+            "何か食べた？",
+            "Have you had anything to eat?"
+          ],
+          [
+            "間接的な確認",
+            "まだお腹空いてる？",
+            "Are you still hungry?"
+          ]
+        ]
+      },
+      {
+        "q": "相手の過去の経験を聞きたい",
+        "a": [
+          [
+            "経験の有無",
+            "北海道に行ったことある？",
+            "Have you ever been to Hokkaido?"
+          ],
+          [
+            "過去の訪問",
+            "以前ここに来たことある？",
+            "Have you been here before?"
+          ],
+          [
+            "過去の行動",
+            "旅行で北海道に行った？",
+            "Did you visit Hokkaido on your trip?"
+          ],
+          [
+            "体験",
+            "スキーをしたことある？",
+            "Have you ever tried skiing?"
+          ],
+          [
+            "初めてか確認",
+            "ここに来るのは初めて？",
+            "Is this your first time here?"
+          ],
+          [
+            "経験の回数",
+            "何回ここに来たことがある？",
+            "How many times have you been here?"
+          ],
+          [
+            "経験の感想",
+            "北海道はどうだった？",
+            "How was Hokkaido?"
+          ]
+        ]
+      },
+      {
+        "q": "道の行き方を聞きたい",
+        "a": [
+          [
+            "方法",
+            "駅にはどうやって行けばいいですか？",
+            "How do I get to the station?"
+          ],
+          [
+            "方向",
+            "駅はどっちですか？",
+            "Which way is the station?"
+          ],
+          [
+            "場所",
+            "駅はどこにありますか？",
+            "Where is the station?"
+          ],
+          [
+            "知識",
+            "駅への行き方を知っていますか？",
+            "Do you know how to get to the station?"
+          ],
+          [
+            "依頼",
+            "駅への道を教えていただけますか？",
+            "Could you tell me how to get to the station?"
+          ],
+          [
+            "案内",
+            "地図で駅への行き方を示してもらえますか？",
+            "Could you show me how to get to the station on the map?"
+          ]
+        ]
+      },
+      {
+        "q": "駐車場の利用を確認したい",
+        "a": [
+          [
+            "丁寧な予定確認",
+            "駐車場はご利用になりますか？",
+            "Will you be using the parking lot?"
+          ],
+          [
+            "予定",
+            "こちらに駐車する予定ですか？",
+            "Are you planning to park here?"
+          ],
+          [
+            "必要性",
+            "駐車場は必要ですか？",
+            "Do you need parking?"
+          ],
+          [
+            "希望",
+            "駐車場を利用されたいですか？",
+            "Would you like to use our parking lot?"
+          ],
+          [
+            "間接的な確認",
+            "車でお越しですか？",
+            "Did you drive here?"
+          ],
+          [
+            "必要性",
+            "駐車スペースは必要になりますか？",
+            "Will you need a parking space?"
+          ]
+        ]
+      },
+      {
+        "q": "喫煙所の利用を確認したい",
+        "a": [
+          [
+            "丁寧な予定確認",
+            "喫煙所はご利用になりますか？",
+            "Will you be using the smoking area?"
+          ],
+          [
+            "予定",
+            "喫煙所を利用する予定ですか？",
+            "Are you planning to use the smoking area?"
+          ],
+          [
+            "希望",
+            "喫煙所を利用されたいですか？",
+            "Would you like to use the smoking area?"
+          ],
+          [
+            "必要性",
+            "喫煙所を使う必要はありますか？",
+            "Do you need to use the smoking area?"
+          ],
+          [
+            "間接的な確認",
+            "タバコは吸われますか？",
+            "Do you smoke?"
+          ],
+          [
+            "案内の申し出",
+            "喫煙所へご案内しましょうか？",
+            "Would you like me to show you where the smoking area is?"
+          ]
+        ]
+      },
+      {
+        "q": "金額を聞きたい",
+        "a": [
+          [
+            "価格",
+            "これはいくらですか？",
+            "How much is this?"
+          ],
+          [
+            "費用",
+            "これにはいくらかかりますか？",
+            "How much does this cost?"
+          ],
+          [
+            "価格の確認",
+            "値段はいくらですか？",
+            "What's the price?"
+          ],
+          [
+            "合計",
+            "全部でいくらですか？",
+            "How much is it in total?"
+          ],
+          [
+            "一人当たり",
+            "一人いくらですか？",
+            "How much is it per person?"
+          ]
+        ]
+      },
+      {
+        "q": "時間を聞きたい",
+        "a": [
+          [
+            "開始時刻",
+            "何時に始まりますか？",
+            "What time does it start?"
+          ],
+          [
+            "終了時刻",
+            "何時に終わりますか？",
+            "What time does it end?"
+          ],
+          [
+            "時刻",
+            "今何時ですか？",
+            "What time is it?"
+          ],
+          [
+            "出発時刻",
+            "何時に出発しますか？",
+            "What time does it leave?"
+          ],
+          [
+            "予定時刻",
+            "いつ始まる予定ですか？",
+            "When is it supposed to start?"
+          ]
+        ]
+      },
+      {
+        "q": "所要時間を聞きたい",
+        "a": [
+          [
+            "所要時間",
+            "どのくらい時間がかかりますか？",
+            "How long does it take?"
+          ],
+          [
+            "移動",
+            "駅までどのくらいかかりますか？",
+            "How long does it take to get to the station?"
+          ],
+          [
+            "待ち時間",
+            "どのくらい待つ必要がありますか？",
+            "How long do I have to wait?"
+          ],
+          [
+            "残り時間",
+            "あとどのくらいかかりますか？",
+            "How much longer will it take?"
+          ],
+          [
+            "時間の目安",
+            "30分くらいかかりますか？",
+            "Will it take about 30 minutes?"
+          ]
+        ]
+      },
+      {
+        "q": "数量を聞きたい",
+        "a": [
+          [
+            "個数",
+            "いくつありますか？",
+            "How many are there?"
+          ],
+          [
+            "人数",
+            "何人いますか？",
+            "How many people are there?"
+          ],
+          [
+            "在庫",
+            "あといくつ残っていますか？",
+            "How many are left?"
+          ],
+          [
+            "数量",
+            "いくつ必要ですか？",
+            "How many do you need?"
+          ],
+          [
+            "量",
+            "どのくらいの量が必要ですか？",
+            "How much do you need?"
+          ]
+        ]
+      },
+      {
+        "q": "理由を聞きたい",
+        "a": [
+          [
+            "理由",
+            "どうしてですか？",
+            "Why?"
+          ],
+          [
+            "理由",
+            "どうしてそうしたの？",
+            "Why did you do that?"
+          ],
+          [
+            "理由の説明",
+            "理由を教えてくれますか？",
+            "Could you tell me why?"
+          ],
+          [
+            "原因",
+            "何が原因ですか？",
+            "What caused it?"
+          ],
+          [
+            "判断のきっかけ",
+            "どうしてそう思うの？",
+            "What makes you think that?"
+          ]
+        ]
+      },
+      {
+        "q": "許可を得たい",
+        "a": [
+          [
+            "気軽な許可",
+            "写真を撮ってもいいですか？",
+            "Can I take a picture?"
+          ],
+          [
+            "丁寧な許可",
+            "写真を撮ってもよろしいですか？",
+            "May I take a picture?"
+          ],
+          [
+            "許容の確認",
+            "写真を撮っても大丈夫ですか？",
+            "Is it okay if I take a picture?"
+          ],
+          [
+            "配慮した確認",
+            "写真を撮っても差し支えありませんか？",
+            "Would you mind if I took a picture?"
+          ],
+          [
+            "規則の確認",
+            "ここで写真を撮ることは許可されていますか？",
+            "Are we allowed to take pictures here?"
+          ]
+        ]
+      },
+      {
+        "q": "利用できるか確認したい",
+        "a": [
+          [
+            "利用可能",
+            "カードは使えますか？",
+            "Can I pay by card?"
+          ],
+          [
+            "対応",
+            "クレジットカードは取り扱っていますか？",
+            "Do you accept credit cards?"
+          ],
+          [
+            "設備",
+            "Wi-Fiは利用できますか？",
+            "Is Wi-Fi available?"
+          ],
+          [
+            "稼働状況",
+            "この機械は使えますか？",
+            "Is this machine working?"
+          ],
+          [
+            "空き状況",
+            "この席は空いていますか？",
+            "Is this seat available?"
+          ]
+        ]
+      },
+      {
+        "q": "相手の意見を聞きたい",
+        "a": [
+          [
+            "意見",
+            "どう思いますか？",
+            "What do you think?"
+          ],
+          [
+            "感想",
+            "これについてどう思いますか？",
+            "What do you think about this?"
+          ],
+          [
+            "気持ち",
+            "これについてどう感じていますか？",
+            "How do you feel about this?"
+          ],
+          [
+            "評価",
+            "これは良い考えだと思いますか？",
+            "Do you think this is a good idea?"
+          ],
+          [
+            "助言",
+            "私はどうすればいいと思いますか？",
+            "What do you think I should do?"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "返答する",
+    "items": [
+      {
+        "q": "肯定の返答をしたい（Yes）",
+        "a": [
+          [
+            "基本",
+            "はい。",
+            "Yes."
+          ],
+          [
+            "カジュアル",
+            "うん。",
+            "Yeah."
+          ],
+          [
+            "快諾",
+            "いいですよ。",
+            "Sure."
+          ],
+          [
+            "強い肯定",
+            "もちろんです。",
+            "Of course."
+          ],
+          [
+            "強調",
+            "間違いなくそうです。",
+            "Absolutely."
+          ]
+        ]
+      },
+      {
+        "q": "否定の返答をしたい（No）",
+        "a": [
+          [
+            "基本",
+            "いいえ。",
+            "No."
+          ],
+          [
+            "カジュアル",
+            "いや。",
+            "Nope."
+          ],
+          [
+            "控えめな否定",
+            "そうでもないです。",
+            "Not really."
+          ],
+          [
+            "丁寧な断り",
+            "いいえ、結構です。",
+            "No, thank you."
+          ],
+          [
+            "残念ながら否定",
+            "残念ながら、そうではありません。",
+            "I'm afraid not."
+          ]
+        ]
+      },
+      {
+        "q": "理解・相づちを示したい",
+        "a": [
+          [
+            "理解",
+            "なるほど。",
+            "I see."
+          ],
+          [
+            "理解",
+            "分かった。",
+            "Got it."
+          ],
+          [
+            "納得",
+            "それなら納得です。",
+            "That makes sense."
+          ],
+          [
+            "相づち",
+            "うんうん。",
+            "Uh-huh."
+          ],
+          [
+            "気づき",
+            "ああ、そういうことか。",
+            "Oh, I get it."
+          ]
+        ]
+      },
+      {
+        "q": "驚きを伝えたい",
+        "a": [
+          [
+            "驚き",
+            "本当に？",
+            "Really?"
+          ],
+          [
+            "疑い・驚き",
+            "まさか！",
+            "No way!"
+          ],
+          [
+            "感嘆",
+            "わあ！",
+            "Wow!"
+          ],
+          [
+            "確認",
+            "本気で言ってるの？",
+            "Are you serious?"
+          ],
+          [
+            "予想外",
+            "それは驚いた。",
+            "That's surprising."
+          ]
+        ]
+      },
+      {
+        "q": "喜び・好意的な反応を示したい",
+        "a": [
+          [
+            "喜び",
+            "それは良かった！",
+            "That's great!"
+          ],
+          [
+            "感想",
+            "いいね！",
+            "Nice!"
+          ],
+          [
+            "好意",
+            "それは素晴らしいね。",
+            "That's wonderful!"
+          ],
+          [
+            "喜び",
+            "それを聞いて嬉しいです。",
+            "I'm glad to hear that."
+          ],
+          [
+            "称賛",
+            "すごいね！",
+            "That's amazing!"
+          ]
+        ]
+      },
+      {
+        "q": "共感・気遣いを示したい",
+        "a": [
+          [
+            "共感",
+            "気持ちは分かるよ。",
+            "I know how you feel."
+          ],
+          [
+            "残念",
+            "それは残念だね。",
+            "That's too bad."
+          ],
+          [
+            "気遣い",
+            "それは大変だったね。",
+            "That must have been hard."
+          ],
+          [
+            "心配",
+            "それはつらいね。",
+            "That sounds tough."
+          ],
+          [
+            "いたわり",
+            "それはお気の毒に。",
+            "I'm sorry to hear that."
+          ]
+        ]
+      },
+      {
+        "q": "相手の意見に同意したい",
+        "a": [
+          [
+            "同意",
+            "私もそう思います。",
+            "I think so, too."
+          ],
+          [
+            "賛成",
+            "賛成です。",
+            "I agree."
+          ],
+          [
+            "強い同意",
+            "その通りです。",
+            "Exactly."
+          ],
+          [
+            "共感",
+            "私も同じです。",
+            "Same here."
+          ],
+          [
+            "提案への同意",
+            "いいですね。",
+            "Sounds good."
+          ]
+        ]
+      },
+      {
+        "q": "相手の意見に同意できないと伝えたい",
+        "a": [
+          [
+            "不同意",
+            "私はそう思いません。",
+            "I don't think so."
+          ],
+          [
+            "控えめな不同意",
+            "必ずしもそうではないと思います。",
+            "Not necessarily."
+          ],
+          [
+            "別の見方",
+            "私は少し違う見方をしています。",
+            "I see it differently."
+          ],
+          [
+            "不同意",
+            "それには賛成できません。",
+            "I don't agree with that."
+          ],
+          [
+            "ためらい",
+            "それはどうかな。",
+            "I'm not so sure about that."
+          ]
+        ]
+      },
+      {
+        "q": "分からない・迷っていると伝えたい",
+        "a": [
+          [
+            "不明",
+            "分かりません。",
+            "I don't know."
+          ],
+          [
+            "不確実",
+            "よく分かりません。",
+            "I'm not sure."
+          ],
+          [
+            "可能性",
+            "たぶんね。",
+            "Maybe."
+          ],
+          [
+            "条件次第",
+            "場合によります。",
+            "It depends."
+          ],
+          [
+            "保留",
+            "ちょっと考えさせて。",
+            "Let me think."
+          ]
+        ]
+      },
+      {
+        "q": "相手の話を聞き返したい",
+        "a": [
+          [
+            "聞き返し",
+            "え？",
+            "Sorry?"
+          ],
+          [
+            "繰り返し",
+            "もう一度言ってもらえますか？",
+            "Could you say that again?"
+          ],
+          [
+            "確認",
+            "どういう意味ですか？",
+            "What do you mean?"
+          ],
+          [
+            "速度",
+            "もう少しゆっくり話してもらえますか？",
+            "Could you speak a little more slowly?"
+          ],
+          [
+            "説明",
+            "もう少し詳しく教えてもらえますか？",
+            "Could you explain that a little more?"
+          ]
+        ]
+      },
+      {
+        "q": "お礼に返答したい",
+        "a": [
+          [
+            "基本",
+            "どういたしまして。",
+            "You're welcome."
+          ],
+          [
+            "カジュアル",
+            "気にしないで。",
+            "No problem."
+          ],
+          [
+            "気軽な返答",
+            "全然大丈夫だよ。",
+            "No worries."
+          ],
+          [
+            "丁寧な返答",
+            "とんでもないです。",
+            "Not at all."
+          ],
+          [
+            "好意",
+            "喜んで。",
+            "My pleasure."
+          ]
+        ]
+      },
+      {
+        "q": "謝罪に返答したい",
+        "a": [
+          [
+            "受容",
+            "大丈夫です。",
+            "It's okay."
+          ],
+          [
+            "気遣い",
+            "気にしないで。",
+            "Don't worry about it."
+          ],
+          [
+            "許容",
+            "問題ないです。",
+            "No problem."
+          ],
+          [
+            "安心",
+            "大丈夫だよ。",
+            "It's all right."
+          ],
+          [
+            "気軽な返答",
+            "気にすることないよ。",
+            "No worries."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "情報を伝える",
+    "items": [
+      {
+        "q": "自分の考えを伝えたい",
+        "a": [
+          [
+            "考え",
+            "それは良い考えだと思います。",
+            "I think that's a good idea."
+          ],
+          [
+            "意見",
+            "私の意見では、それは良い考えです。",
+            "In my opinion, that's a good idea."
+          ],
+          [
+            "感覚",
+            "それは良い考えに思えます。",
+            "That seems like a good idea to me."
+          ],
+          [
+            "評価",
+            "それは良い考えですね。",
+            "That sounds like a good idea."
+          ],
+          [
+            "賛同",
+            "私はその考えに賛成です。",
+            "I'm in favor of that idea."
+          ],
+          [
+            "提案",
+            "それはうまくいくと思います。",
+            "I think that would work."
+          ],
+          [
+            "意見の切り出し",
+            "私はこう思います。",
+            "Here's what I think."
+          ],
+          [
+            "助言・意見",
+            "私はそれはやった方が良いと思います。",
+            "I think you should do it."
+          ]
+        ]
+      },
+      {
+        "q": "調子良いですと伝えたい",
+        "a": [
+          [
+            "日常的な返答",
+            "元気です。",
+            "I'm good."
+          ],
+          [
+            "丁寧な返答",
+            "元気にしています。",
+            "I'm doing well."
+          ],
+          [
+            "体調・気分",
+            "調子が良いです。",
+            "I'm feeling good."
+          ],
+          [
+            "良好な状態",
+            "とても元気です。",
+            "I'm doing great."
+          ],
+          [
+            "控えめな表現",
+            "悪くないです。",
+            "Not bad."
+          ],
+          [
+            "近況",
+            "最近は順調です。",
+            "Things are going well."
+          ]
+        ]
+      },
+      {
+        "q": "人数を伝えたい",
+        "a": [
+          [
+            "一人",
+            "私一人です。",
+            "Just me."
+          ],
+          [
+            "一人",
+            "一人です。",
+            "One person."
+          ],
+          [
+            "一人・飲食店",
+            "一人です。（席をお願いします）",
+            "A table for one, please."
+          ],
+          [
+            "二人",
+            "二人です。",
+            "Just the two of us."
+          ],
+          [
+            "三人",
+            "私たちは三人です。",
+            "There are three of us."
+          ],
+          [
+            "四人・飲食店",
+            "四人です。",
+            "A party of four."
+          ]
+        ]
+      },
+      {
+        "q": "場所を伝えたい",
+        "a": [
+          [
+            "指示",
+            "あそこです。",
+            "Over there."
+          ],
+          [
+            "方向",
+            "あちらの方です。",
+            "That way."
+          ],
+          [
+            "位置",
+            "右側にあります。",
+            "It's on your right."
+          ],
+          [
+            "目印",
+            "駅の隣にあります。",
+            "It's next to the station."
+          ],
+          [
+            "階数",
+            "2階にあります。",
+            "It's on the second floor."
+          ],
+          [
+            "距離",
+            "ここから遠くありません。",
+            "It's not far from here."
+          ]
+        ]
+      },
+      {
+        "q": "金額を伝えたい",
+        "a": [
+          [
+            "金額",
+            "1,000円です。",
+            "It's 1,000 yen."
+          ],
+          [
+            "価格",
+            "値段は1,000円です。",
+            "The price is 1,000 yen."
+          ],
+          [
+            "費用",
+            "1,000円かかります。",
+            "It costs 1,000 yen."
+          ],
+          [
+            "合計",
+            "合計で1,000円です。",
+            "That's 1,000 yen in total."
+          ],
+          [
+            "一人当たり",
+            "一人1,000円です。",
+            "It's 1,000 yen per person."
+          ],
+          [
+            "無料",
+            "お金はかかりません。",
+            "It's free."
+          ]
+        ]
+      },
+      {
+        "q": "やり方を伝えたい",
+        "a": [
+          [
+            "操作",
+            "このボタンを押してください。",
+            "Press this button."
+          ],
+          [
+            "方法",
+            "この機械を使えばできます。",
+            "You can do it using this machine."
+          ],
+          [
+            "手順",
+            "最初にチケットを選んでください。",
+            "First, select your ticket."
+          ],
+          [
+            "順序",
+            "次にお金を入れてください。",
+            "Then, insert your money."
+          ],
+          [
+            "簡単な方法",
+            "ここをタップするだけです。",
+            "Just tap here."
+          ],
+          [
+            "実演",
+            "やり方をお見せします。",
+            "Let me show you how to do it."
+          ]
+        ]
+      },
+      {
+        "q": "相手にお勧めしたい",
+        "a": [
+          [
+            "推薦",
+            "このレストランがお勧めです。",
+            "I recommend this restaurant."
+          ],
+          [
+            "助言",
+            "このレストランに行ってみるといいよ。",
+            "You should try this restaurant."
+          ],
+          [
+            "提案",
+            "このレストランに行ってみてはどう？",
+            "Why don't you try this restaurant?"
+          ],
+          [
+            "評価",
+            "このレストランはとても良いですよ。",
+            "This is a really good restaurant."
+          ],
+          [
+            "相手の好み",
+            "きっとこのレストランを気に入ると思います。",
+            "I think you'll like this restaurant."
+          ],
+          [
+            "価値",
+            "このレストランは行ってみる価値があります。",
+            "This restaurant is worth visiting."
+          ]
+        ]
+      },
+      {
+        "q": "理由を伝えたい",
+        "a": [
+          [
+            "理由",
+            "雨が降っているからです。",
+            "Because it's raining."
+          ],
+          [
+            "原因と結果",
+            "雨が降っているので、家にいます。",
+            "It's raining, so I'm staying home."
+          ],
+          [
+            "理由の説明",
+            "家にいるのは雨が降っているからです。",
+            "I'm staying home because it's raining."
+          ],
+          [
+            "理由の明示",
+            "理由は雨が降っているからです。",
+            "The reason is that it's raining."
+          ],
+          [
+            "原因",
+            "雨のために予定を変更しました。",
+            "I changed my plans because of the rain."
+          ],
+          [
+            "結果の説明",
+            "雨が降っています。だから家にいます。",
+            "It's raining. That's why I'm staying home."
+          ]
+        ]
+      },
+      {
+        "q": "自分の希望を伝えたい",
+        "a": [
+          [
+            "希望",
+            "ここに行きたいです。",
+            "I want to go here."
+          ],
+          [
+            "丁寧な希望",
+            "ここに行きたいのですが。",
+            "I'd like to go here."
+          ],
+          [
+            "気分",
+            "今日はここに行きたい気分です。",
+            "I feel like going here today."
+          ],
+          [
+            "強い希望",
+            "ぜひここに行きたいです。",
+            "I'd love to go here."
+          ],
+          [
+            "好み",
+            "こちらに行く方がいいです。",
+            "I'd rather go here."
+          ]
+        ]
+      },
+      {
+        "q": "自分の予定を伝えたい",
+        "a": [
+          [
+            "予定",
+            "明日は出かける予定です。",
+            "I'm going out tomorrow."
+          ],
+          [
+            "意図",
+            "明日は出かけるつもりです。",
+            "I'm going to go out tomorrow."
+          ],
+          [
+            "計画",
+            "明日は出かける計画を立てています。",
+            "I'm planning to go out tomorrow."
+          ],
+          [
+            "予定の有無",
+            "明日は予定があります。",
+            "I have plans tomorrow."
+          ],
+          [
+            "予定",
+            "明日は出かけます。",
+            "I'll be going out tomorrow."
+          ]
+        ]
+      },
+      {
+        "q": "自分の経験を伝えたい",
+        "a": [
+          [
+            "経験",
+            "北海道に行ったことがあります。",
+            "I've been to Hokkaido."
+          ],
+          [
+            "経験の有無",
+            "以前ここに来たことがあります。",
+            "I've been here before."
+          ],
+          [
+            "具体的な過去",
+            "去年北海道に行きました。",
+            "I went to Hokkaido last year."
+          ],
+          [
+            "初めて",
+            "ここに来るのは初めてです。",
+            "This is my first time here."
+          ],
+          [
+            "経験の回数",
+            "ここには2回来たことがあります。",
+            "I've been here twice."
+          ]
+        ]
+      },
+      {
+        "q": "自分の状況を伝えたい",
+        "a": [
+          [
+            "進行中",
+            "今駅に向かっています。",
+            "I'm on my way to the station."
+          ],
+          [
+            "現在地",
+            "今駅にいます。",
+            "I'm at the station now."
+          ],
+          [
+            "行動",
+            "今電車を待っています。",
+            "I'm waiting for the train."
+          ],
+          [
+            "到着",
+            "今着きました。",
+            "I've just arrived."
+          ],
+          [
+            "途中経過",
+            "もうすぐ着きます。",
+            "I'll be there soon."
+          ]
+        ]
+      },
+      {
+        "q": "時間を伝えたい",
+        "a": [
+          [
+            "開始時刻",
+            "10時からです。",
+            "It starts at ten."
+          ],
+          [
+            "終了時刻",
+            "午後5時に終わります。",
+            "It ends at five p.m."
+          ],
+          [
+            "現在時刻",
+            "今は9時です。",
+            "It's nine o'clock now."
+          ],
+          [
+            "予定時刻",
+            "10時頃に出発します。",
+            "We're leaving around ten."
+          ],
+          [
+            "時刻の期限",
+            "10時までに着きます。",
+            "I'll be there by ten."
+          ]
+        ]
+      },
+      {
+        "q": "所要時間を伝えたい",
+        "a": [
+          [
+            "所要時間",
+            "30分かかります。",
+            "It takes 30 minutes."
+          ],
+          [
+            "目安",
+            "30分くらいかかります。",
+            "It takes about 30 minutes."
+          ],
+          [
+            "移動",
+            "駅まで歩いて30分です。",
+            "It's a 30-minute walk to the station."
+          ],
+          [
+            "残り時間",
+            "あと10分かかります。",
+            "It'll take another ten minutes."
+          ],
+          [
+            "待ち時間",
+            "10分ほど待つ必要があります。",
+            "You'll need to wait about ten minutes."
+          ]
+        ]
+      },
+      {
+        "q": "自分の好みを伝えたい",
+        "a": [
+          [
+            "好み",
+            "コーヒーが好きです。",
+            "I like coffee."
+          ],
+          [
+            "強い好み",
+            "コーヒーが大好きです。",
+            "I love coffee."
+          ],
+          [
+            "比較",
+            "紅茶よりコーヒーの方が好きです。",
+            "I prefer coffee to tea."
+          ],
+          [
+            "苦手",
+            "コーヒーはあまり好きではありません。",
+            "I'm not a big fan of coffee."
+          ],
+          [
+            "お気に入り",
+            "コーヒーが一番好きな飲み物です。",
+            "Coffee is my favorite drink."
+          ]
+        ]
+      },
+      {
+        "q": "困っていることを伝えたい",
+        "a": [
+          [
+            "困り事",
+            "道に迷いました。",
+            "I'm lost."
+          ],
+          [
+            "困難",
+            "道を見つけられません。",
+            "I can't find my way."
+          ],
+          [
+            "不明",
+            "どうすればいいか分かりません。",
+            "I don't know what to do."
+          ],
+          [
+            "問題",
+            "ちょっと問題があります。",
+            "I have a little problem."
+          ],
+          [
+            "助けの必要",
+            "助けが必要です。",
+            "I need some help."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "相手に働きかける",
+    "items": [
+      {
+        "q": "自分主導で引っ張る",
+        "a": [
+          [
+            "誘導",
+            "私についてきて。",
+            "Follow me."
+          ],
+          [
+            "案内",
+            "私が案内するよ。",
+            "I'll show you the way."
+          ],
+          [
+            "行動の提案",
+            "こっちに行こう。",
+            "Let's go this way."
+          ],
+          [
+            "先導",
+            "私が先に行くね。",
+            "I'll go first."
+          ],
+          [
+            "引き受け",
+            "私がやっておくよ。",
+            "I'll take care of it."
+          ],
+          [
+            "安心させる",
+            "私に任せて。",
+            "Leave it to me."
+          ]
+        ]
+      },
+      {
+        "q": "相手に指示する",
+        "a": [
+          [
+            "待機",
+            "ここで待っていてください。",
+            "Please wait here."
+          ],
+          [
+            "着席",
+            "こちらにお座りください。",
+            "Please have a seat."
+          ],
+          [
+            "移動",
+            "まっすぐ進んでください。",
+            "Go straight ahead."
+          ],
+          [
+            "方向",
+            "右に曲がってください。",
+            "Turn right."
+          ],
+          [
+            "操作",
+            "このボタンを押してください。",
+            "Press this button."
+          ],
+          [
+            "提示",
+            "チケットを見せてください。",
+            "Please show me your ticket."
+          ]
+        ]
+      },
+      {
+        "q": "相手に提案する",
+        "a": [
+          [
+            "提案",
+            "少し休憩しよう。",
+            "Let's take a break."
+          ],
+          [
+            "相談",
+            "少し休憩しようか？",
+            "Shall we take a break?"
+          ],
+          [
+            "提案",
+            "少し休憩するのはどう？",
+            "How about taking a break?"
+          ],
+          [
+            "提案",
+            "少し休憩しない？",
+            "Why don't we take a break?"
+          ],
+          [
+            "希望の確認",
+            "少し休憩したい？",
+            "Do you want to take a break?"
+          ],
+          [
+            "控えめな提案",
+            "少し休憩してもいいかもね。",
+            "Maybe we could take a break."
+          ]
+        ]
+      },
+      {
+        "q": "相手に助言する",
+        "a": [
+          [
+            "助言",
+            "少し休んだ方がいいよ。",
+            "You should get some rest."
+          ],
+          [
+            "控えめな助言",
+            "少し休むといいかもしれないよ。",
+            "You might want to get some rest."
+          ],
+          [
+            "提案",
+            "少し休んでみたら？",
+            "Why don't you get some rest?"
+          ],
+          [
+            "判断",
+            "少し休むのが良いと思うよ。",
+            "I think you should get some rest."
+          ],
+          [
+            "自分の立場",
+            "私だったら少し休むよ。",
+            "If I were you, I'd get some rest."
+          ],
+          [
+            "勧め",
+            "少し休むのは良い考えだと思うよ。",
+            "It might be a good idea to get some rest."
+          ]
+        ]
+      },
+      {
+        "q": "相手に許可を与える",
+        "a": [
+          [
+            "許可",
+            "使っていいよ。",
+            "You can use it."
+          ],
+          [
+            "丁寧な許可",
+            "使っても構いませんよ。",
+            "You may use it."
+          ],
+          [
+            "気軽な許可",
+            "どうぞ使ってください。",
+            "Go ahead and use it."
+          ],
+          [
+            "自由な許可",
+            "自由に使ってください。",
+            "Feel free to use it."
+          ],
+          [
+            "承諾",
+            "もちろん、使っていいよ。",
+            "Sure, you can use it."
+          ],
+          [
+            "許容",
+            "使っても大丈夫だよ。",
+            "It's okay to use it."
+          ]
+        ]
+      },
+      {
+        "q": "相手を励ます",
+        "a": [
+          [
+            "励まし",
+            "君ならできるよ。",
+            "You can do it."
+          ],
+          [
+            "信頼",
+            "君を信じているよ。",
+            "I believe in you."
+          ],
+          [
+            "継続",
+            "その調子で頑張って。",
+            "Keep it up."
+          ],
+          [
+            "励まし",
+            "諦めないで。",
+            "Don't give up."
+          ],
+          [
+            "評価",
+            "よくやっているよ。",
+            "You're doing great."
+          ],
+          [
+            "自信",
+            "きっとうまくできるよ。",
+            "I'm sure you'll do well."
+          ]
+        ]
+      },
+      {
+        "q": "相手を安心させる",
+        "a": [
+          [
+            "安心",
+            "心配しないで。",
+            "Don't worry."
+          ],
+          [
+            "安心",
+            "大丈夫だよ。",
+            "It's okay."
+          ],
+          [
+            "安心",
+            "きっとうまくいくよ。",
+            "It'll be all right."
+          ],
+          [
+            "気遣い",
+            "焦らなくていいよ。",
+            "Take your time."
+          ],
+          [
+            "協力",
+            "私がついているよ。",
+            "I'm here for you."
+          ],
+          [
+            "引き受け",
+            "私が何とかするよ。",
+            "I'll take care of it."
+          ]
+        ]
+      },
+      {
+        "q": "相手を促す",
+        "a": [
+          [
+            "促し",
+            "どうぞ。",
+            "Go ahead."
+          ],
+          [
+            "順番",
+            "あなたの番ですよ。",
+            "It's your turn."
+          ],
+          [
+            "遠慮をなくす",
+            "遠慮しないで。",
+            "Don't be shy."
+          ],
+          [
+            "提供",
+            "ご自由にお取りください。",
+            "Help yourself."
+          ],
+          [
+            "行動の促し",
+            "さあ、やってみて。",
+            "Come on, give it a try."
+          ],
+          [
+            "開始",
+            "さあ、始めよう。",
+            "Let's get started."
+          ]
+        ]
+      },
+      {
+        "q": "相手にお願いする",
+        "a": [
+          [
+            "気軽な依頼",
+            "手伝ってくれる？",
+            "Can you help me?"
+          ],
+          [
+            "丁寧な依頼",
+            "手伝ってもらえますか？",
+            "Could you help me?"
+          ],
+          [
+            "意思の確認",
+            "手伝っていただけますか？",
+            "Would you help me?"
+          ],
+          [
+            "配慮した依頼",
+            "手伝っていただいても構いませんか？",
+            "Would you mind helping me?"
+          ],
+          [
+            "直接的なお願い",
+            "手伝ってください。",
+            "Please help me."
+          ],
+          [
+            "頼み事",
+            "ちょっとお願いがあるんだけど。",
+            "Could you do me a favor?"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "感情を表現する",
+    "items": [
+      {
+        "q": "嬉しい気持ちを伝えたい",
+        "a": [
+          [
+            "喜び",
+            "嬉しいです。",
+            "I'm happy."
+          ],
+          [
+            "強い喜び",
+            "とても嬉しいです。",
+            "I'm so happy."
+          ],
+          [
+            "喜び",
+            "本当に嬉しいです。",
+            "I'm really glad."
+          ],
+          [
+            "気分",
+            "最高の気分です。",
+            "I feel great."
+          ],
+          [
+            "大きな喜び",
+            "嬉しくてたまりません。",
+            "I'm overjoyed."
+          ]
+        ]
+      },
+      {
+        "q": "楽しい気持ちを伝えたい",
+        "a": [
+          [
+            "楽しさ",
+            "楽しいです。",
+            "I'm having fun."
+          ],
+          [
+            "満喫",
+            "とても楽しんでいます。",
+            "I'm really enjoying myself."
+          ],
+          [
+            "楽しさ",
+            "すごく楽しいです。",
+            "This is so much fun."
+          ],
+          [
+            "充実",
+            "楽しい時間を過ごしています。",
+            "I'm having a great time."
+          ]
+        ]
+      },
+      {
+        "q": "悲しい気持ちを伝えたい",
+        "a": [
+          [
+            "悲しみ",
+            "悲しいです。",
+            "I'm sad."
+          ],
+          [
+            "落ち込み",
+            "落ち込んでいます。",
+            "I'm feeling down."
+          ],
+          [
+            "気分",
+            "気分が沈んでいます。",
+            "I'm feeling low."
+          ],
+          [
+            "悲しみ",
+            "泣きたい気分です。",
+            "I feel like crying."
+          ]
+        ]
+      },
+      {
+        "q": "怒りを伝えたい",
+        "a": [
+          [
+            "怒り",
+            "怒っています。",
+            "I'm angry."
+          ],
+          [
+            "苛立ち",
+            "イライラしています。",
+            "I'm annoyed."
+          ],
+          [
+            "不快感",
+            "本当に腹が立っています。",
+            "I'm really upset."
+          ],
+          [
+            "強い怒り",
+            "かなり頭にきています。",
+            "I'm really mad."
+          ]
+        ]
+      },
+      {
+        "q": "不安な気持ちを伝えたい",
+        "a": [
+          [
+            "不安",
+            "不安です。",
+            "I'm anxious."
+          ],
+          [
+            "心配",
+            "少し心配です。",
+            "I'm a little worried."
+          ],
+          [
+            "落ち着かない",
+            "落ち着きません。",
+            "I feel uneasy."
+          ],
+          [
+            "将来への不安",
+            "どうなるか心配です。",
+            "I'm worried about what might happen."
+          ]
+        ]
+      },
+      {
+        "q": "緊張していることを伝えたい",
+        "a": [
+          [
+            "緊張",
+            "緊張しています。",
+            "I'm nervous."
+          ],
+          [
+            "軽い緊張",
+            "少し緊張しています。",
+            "I'm a little nervous."
+          ],
+          [
+            "強い緊張",
+            "とても緊張しています。",
+            "I'm really nervous."
+          ],
+          [
+            "落ち着かない",
+            "落ち着けません。",
+            "I can't relax."
+          ]
+        ]
+      },
+      {
+        "q": "安心したことを伝えたい",
+        "a": [
+          [
+            "安心",
+            "安心しました。",
+            "I'm relieved."
+          ],
+          [
+            "安堵",
+            "ほっとしました。",
+            "What a relief."
+          ],
+          [
+            "心配の解消",
+            "もう心配していません。",
+            "I'm not worried anymore."
+          ],
+          [
+            "気分の改善",
+            "気持ちが楽になりました。",
+            "I feel much better now."
+          ]
+        ]
+      },
+      {
+        "q": "驚いたことを伝えたい",
+        "a": [
+          [
+            "驚き",
+            "驚きました。",
+            "I'm surprised."
+          ],
+          [
+            "驚き",
+            "びっくりしました。",
+            "That surprised me."
+          ],
+          [
+            "予想外",
+            "予想していませんでした。",
+            "I wasn't expecting that."
+          ],
+          [
+            "信じられない",
+            "信じられません。",
+            "I can't believe it."
+          ]
+        ]
+      },
+      {
+        "q": "残念な気持ちを伝えたい",
+        "a": [
+          [
+            "失望",
+            "残念です。",
+            "I'm disappointed."
+          ],
+          [
+            "残念",
+            "それは残念です。",
+            "That's a shame."
+          ],
+          [
+            "期待",
+            "期待していたのに。",
+            "I was looking forward to it."
+          ],
+          [
+            "落胆",
+            "がっかりしました。",
+            "I feel let down."
+          ]
+        ]
+      },
+      {
+        "q": "楽しみにしていることを伝えたい",
+        "a": [
+          [
+            "期待",
+            "楽しみにしています。",
+            "I'm looking forward to it."
+          ],
+          [
+            "高揚",
+            "ワクワクしています。",
+            "I'm excited."
+          ],
+          [
+            "待ち遠しさ",
+            "待ちきれません。",
+            "I can't wait."
+          ],
+          [
+            "強い期待",
+            "とても楽しみです。",
+            "I'm really excited about it."
+          ]
+        ]
+      },
+      {
+        "q": "感謝の気持ちを伝えたい",
+        "a": [
+          [
+            "感謝",
+            "ありがとう。",
+            "Thank you."
+          ],
+          [
+            "強い感謝",
+            "本当にありがとう。",
+            "Thank you so much."
+          ],
+          [
+            "感謝",
+            "感謝しています。",
+            "I really appreciate it."
+          ],
+          [
+            "相手への感謝",
+            "あなたのおかげです。",
+            "I couldn't have done it without you."
+          ]
+        ]
+      },
+      {
+        "q": "寂しい気持ちを伝えたい",
+        "a": [
+          [
+            "孤独",
+            "寂しいです。",
+            "I'm lonely."
+          ],
+          [
+            "軽い孤独",
+            "少し寂しいです。",
+            "I'm feeling a little lonely."
+          ],
+          [
+            "恋しさ",
+            "あなたに会いたいです。",
+            "I miss you."
+          ],
+          [
+            "郷愁",
+            "家が恋しいです。",
+            "I'm homesick."
+          ]
+        ]
+      }
+    ]
+  }
+];
+const descriptions=["相手から聞き出す","相手に応じる","自分から伝える","行動を促す","自分の気持ちを伝える"];
+let page=-1,idx=0,num=0,show=false;
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const speechAvailable=()=>typeof window.speechSynthesis!=="undefined"&&typeof window.SpeechSynthesisUtterance==="function";
+let activeSpeech=null;
+function speechStatus(message){const el=document.getElementById("speechStatus");if(el)el.textContent=message}
+function stopSpeech(){
+ activeSpeech=null;
+ if(speechAvailable()){try{window.speechSynthesis.cancel()}catch(e){}}
+ speechStatus("");
+}
+function speak(rate){
+ if(page<0||!show)return;
+ if(!speechAvailable()){speechStatus("このブラウザでは音声読み上げに対応していません。");return;}
+ stopSpeech();
+ try{
+  const synthesis=window.speechSynthesis;
+  const utterance=new window.SpeechSynthesisUtterance(data[page].items[idx].a[num][2]);
+  const voices=synthesis.getVoices();
+  const english=voices.filter(v=>/^en(?:-|$)/i.test(v.lang));
+  const voice=english.find(v=>/^en-US$/i.test(v.lang)&&v.localService)||english.find(v=>/^en-US$/i.test(v.lang))||english.find(v=>v.localService)||english[0];
+  utterance.lang=voice?voice.lang:"en-US";
+  if(voice)utterance.voice=voice;
+  utterance.rate=rate;
+  utterance.pitch=1;
+  utterance.volume=1;
+  activeSpeech=utterance;
+  utterance.onstart=()=>{if(activeSpeech===utterance)speechStatus("再生中…")};
+  utterance.onend=()=>{if(activeSpeech===utterance){activeSpeech=null;speechStatus("")}};
+  utterance.onerror=e=>{if(activeSpeech===utterance){activeSpeech=null;speechStatus(e.error==="canceled"||e.error==="interrupted"?"":"音声を再生できませんでした。ブラウザや端末の読み上げ設定をご確認ください。")}};
+  synthesis.speak(utterance);
+ }catch(e){activeSpeech=null;speechStatus("音声を再生できませんでした。ブラウザや端末の設定をご確認ください。")}
+}
+function enter(p){if(!Number.isInteger(p)||p< -1||p>=data.length)return;stopSpeech();page=p;idx=0;num=0;show=false;render();window.scrollTo(0,0)}
+function move(i){i=Number(i);if(page<0||!Number.isInteger(i)||i<0||i>=data[page].items.length)return;stopSpeech();idx=i;num=0;show=false;render()}
+function selectAnswer(i){i=Number(i);if(page<0||!Number.isInteger(i)||i<0||i>=data[page].items[idx].a.length)return;stopSpeech();num=i;show=false;render()}
+function toggle(){if(page<0)return;if(show)stopSpeech();show=!show;render()}
+function render(){
+let body="";
+if(page===-1){
+ body='<p class="catchphrase center">直訳をやめる、目的思考の英会話</p><h1 class="center">英会話</h1><div class="grid">'+data.map((c,i)=>'<button class="tile" onclick="enter('+i+')"><small>第'+(i+1)+'章</small><strong>'+esc(c.title)+'</strong><span>'+esc(descriptions[i])+'</span></button>').join("")+'</div><div class="arrow" aria-hidden="true">↓</div><div class="soft center"><h2>英会話の成立</h2></div>';
+}else{
+ const chapter=data[page],items=chapter.items,p=items[idx],a=p.a[num];
+ const options=items.map((v,i)=>'<option value="'+i+'" '+(i===idx?'selected':'')+'>'+esc(v.q)+'</option>').join("");
+ const tabs=p.a.map((v,i)=>'<button type="button" aria-label="言い換え '+(i+1)+'" aria-pressed="'+(num===i)+'" onclick="selectAnswer('+i+')">'+(i+1)+'</button>').join("");
+ body='<div class="row"><button class="back" onclick="enter(-1)">‹ 表紙</button><small>第'+(page+1)+'章　'+esc(chapter.title)+'</small></div><h1>表現の転換力</h1><div class="row"><label class="select-label" for="problem">会話の目的</label><small>'+(idx+1)+' / '+items.length+'</small></div><select id="problem" onchange="move(this.value)">'+options+'</select><hr class="line"><div class="row"><span class="question-label">日本語の言い換え</span><small>'+(num+1)+' / '+p.a.length+'</small></div><div class="seg" role="group" aria-label="日本語の言い換え">'+tabs+'</div><div class="panel prompt"><small>表現形式：'+esc(a[0])+'</small><div class="large">'+esc(a[1])+'</div></div>';
+ if(show){
+  const supported=speechAvailable();
+  const disabled=supported?'':' disabled';
+  body+='<div class="answer" aria-live="polite"><small>英語</small><div class="english" lang="en">'+esc(a[2])+'</div><div class="speech-controls" role="group" aria-label="英文の発音"><button type="button" class="btn" onclick="speak(1)"'+disabled+'>🔊 通常速度</button><button type="button" class="btn" onclick="speak(0.7)"'+disabled+'>🔊 ゆっくり</button></div><div class="speech-status" id="speechStatus" role="status">'+(supported?'':'このブラウザでは音声読み上げに対応していません。')+'</div></div>';
+ }
+ body+='<button class="btn answer-toggle" onclick="toggle()" aria-expanded="'+show+'">'+(show?'答えを隠す':'英語の表現を見る')+'</button><div class="row nav"><button class="btn" onclick="move(idx-1)" '+(idx===0?'disabled':'')+'>‹ 前の問題</button><button class="btn" onclick="move(idx+1)" '+(idx===items.length-1?'disabled':'')+'>次の問題 ›</button></div>';
+}
+app.innerHTML='<section class="card">'+body+'</section>';
+}
+render();
+</script>
+</body></html>
